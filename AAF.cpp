@@ -6,7 +6,14 @@
 
 AttackRelation::AttackRelation(AAF &aaf)
   : arg_cnt (aaf.args.size()), atters(aaf.args.size()), atteds(aaf.args.size()) {
-  for(Attack att:aaf.atts) {
+    // the attacks in a fixed order, so the search does not depend on the order
+    // of the lines in the input file
+    std::vector<Attack> atts(aaf.atts);
+    std::sort(atts.begin(), atts.end(), [](const Attack &x, const Attack &y) {
+        return x.active.id != y.active.id ? x.active.id < y.active.id
+                                          : x.passive.id < y.passive.id;
+    });
+    for(Attack att:atts) {
     atters[att.passive.id].push_back(att.active.id);
     atteds[att.active.id].push_back(att.passive.id);
     if (att.active.id == att.passive.id)
